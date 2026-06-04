@@ -256,6 +256,13 @@ body {
 }
 
 @media (max-width: 768px) {
+    /* Performance Fixes to stop hanging/lag on mobile */
+    body { animation: none; background-attachment: scroll; }
+    .hero::before { animation: none; }
+    .navbar { animation: none; backdrop-filter: none; background: #0a0b10; position: relative; border-bottom: 1px solid rgba(255,0,64,0.3); box-shadow: none; }
+    #heroDescription { backdrop-filter: none; background: rgba(0,0,0,0.8); }
+    .floating-circle { display: none; }
+    
     /* Navbar */
     .navbar { flex-direction: column; gap: 15px; padding: 1rem 5%; }
     .search-container { width: 100%; justify-content: center; flex-wrap: wrap; }
@@ -265,10 +272,10 @@ body {
     #searchBtn { width: 100%; }
     
     /* Hero */
-    .hero { height: auto; padding: 150px 5% 80px 5%; }
-    #heroTitle { font-size: 2.5rem; margin-top: 2rem; }
-    #heroDescription { font-size: 1rem; }
-    .hero-indicators { bottom: 20px; }
+    .hero { height: auto; padding: 40px 5% 60px 5%; }
+    #heroTitle { font-size: 2.2rem; margin-top: 0; margin-bottom: 1rem; }
+    #heroDescription { font-size: 0.95rem; margin-bottom: 1.5rem; }
+    .hero-indicators { bottom: 10px; }
 
     /* Modal */
     .modal-body { flex-direction: column; padding-top: 20px; }
@@ -278,6 +285,7 @@ body {
     .modal-extras { padding: 0 10px; }
     
     /* Grid */
+    .container { margin-top: 20px; } /* Fix overlap */
     .categories { justify-content: center; }
     .movies-grid { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 15px; }
     .movie-card img { height: 220px; }
