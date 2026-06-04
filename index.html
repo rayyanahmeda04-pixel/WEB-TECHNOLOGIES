@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Movie & TV Show Explorer PRO</title>
+    <!-- AOS Animation Library CSS -->
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+</head>
+<body>
+
+    <div class="floating-circle fc-1"></div>
+    <div class="floating-circle fc-2"></div>
+
+    <!-- Navigation Bar -->
+    <nav class="navbar" data-aos="fade-down" data-aos-duration="1000">
+        <div class="logo">
+            <h1>Movie<span>Explorer</span></h1>
+        </div>
+        <div class="search-container">
+            <div id="themeToggle" class="theme-toggle" title="Switch Theme">🌓</div>
+            <div class="search-wrapper">
+                <input type="text" id="searchInput" placeholder="Search for a movie..." autocomplete="off">
+                <ul id="searchDropdown" class="dropdown"></ul>
+            </div>
+            <button id="searchBtn">Search</button>
+        </div>
+    </nav>
+
+    <!-- Hero / Featured Banner -->
+    <header class="hero" id="heroBanner">
+        <div class="hero-overlay"></div>
+        <div class="hero-content">
+            <h2 id="heroTitle" data-aos="zoom-out-right" data-aos-duration="1200">Loading...</h2>
+            <p id="heroDescription" data-aos="fade-up" data-aos-delay="300" data-aos-duration="1000"></p>
+            <div class="hero-buttons" data-aos="fade-up" data-aos-delay="600" data-aos-duration="1000">
+                <button class="btn-primary" id="trailerBtn">Watch Trailer</button>
+                <button class="btn-secondary" id="infoBtn">More Info</button>
+            </div>
+        </div>
+        <!-- Carousel Indicators -->
+        <div class="hero-indicators" id="heroIndicators"></div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="container">
+        
+        <!-- Category Tabs -->
+        <div class="categories" data-aos="fade-up">
+            <button class="category-btn active" data-url="/trending/movie/week">Trending</button>
+            <button class="category-btn" data-url="/movie/top_rated">Top Rated</button>
+            <button class="category-btn" data-url="/discover/movie?with_genres=28">Action</button>
+            <button class="category-btn" data-url="/discover/movie?with_genres=35">Comedy</button>
+            <button class="category-btn" data-url="/discover/movie?with_genres=27">Horror</button>
+            <button class="category-btn watchlist-btn" id="watchlistTab">❤️ My Watchlist</button>
+        </div>
+
+        <section class="movie-section">
+            <h3 class="section-title" id="sectionTitle" data-aos="fade-right" data-aos-duration="1000">Trending Now</h3>
+            
+            <div class="movies-grid" id="moviesGrid">
+                <!-- Skeletons / Cards will go here initially -->
+            </div>
+            
+            <!-- Load More Pagination -->
+            <div class="load-more-container">
+                <button id="loadMoreBtn" class="btn-primary" style="display: none;">Load More Movies</button>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer>
+        <p>Designed & Developed by <strong>Rayyan</strong> | Powered by TMDB API</p>
+    </footer>
+
+    <!-- Glassmorphism Popup Modal (Expanded) -->
+    <div id="movieModal" class="modal">
+        <div class="modal-content">
+            <span class="close-btn">&times;</span>
+            <div class="modal-body-scrollable">
+                <div class="modal-body" id="modalBody">
+                    <!-- Main Movie Details Injected Here -->
+                </div>
+                
+                <!-- Expanded Sections -->
+                <div class="modal-extras">
+                    <h3>Top Cast</h3>
+                    <div class="cast-list" id="castList">
+                        <!-- Cast Items -->
+                    </div>
+                    
+                    <h3>Similar Movies</h3>
+                    <div class="similar-list" id="similarList">
+                        <!-- Similar Movie Cards -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- AOS Animation Library JS -->
+    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+    <script>
+        AOS.init({ once: false, mirror: true });
+    </script>
+    
+    <!-- Link to JavaScript -->
+    <script src="script.js"></script>
+</body>
+</html>
