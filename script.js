@@ -403,10 +403,10 @@ searchInput.addEventListener('input', (e) => {
     clearTimeout(searchTimeout);
     const searchTerm = e.target.value.trim();
     
-    if (searchTerm.length > 2) {
+    if (searchTerm.length > 0) {
         searchTimeout = setTimeout(() => {
             getMovies(`${BASE_URL}/search/movie?api_key=${API_KEY}&query=${encodeURIComponent(searchTerm)}`, false, true);
-        }, 400);
+        }, 200);
     } else {
         searchDropdown.classList.remove('active');
     }
