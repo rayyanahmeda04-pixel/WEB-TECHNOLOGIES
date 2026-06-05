@@ -23,6 +23,7 @@
             <div id="themeToggle" class="theme-toggle" title="Switch Theme">🌓</div>
             <div class="search-wrapper">
                 <input type="text" id="searchInput" placeholder="Search for a movie..." autocomplete="off">
+                <button id="voiceBtn" class="voice-btn" title="Search by Voice">🎤</button>
                 <ul id="searchDropdown" class="dropdown"></ul>
             </div>
             <button id="searchBtn">Search</button>
@@ -52,9 +53,9 @@
             <button class="category-btn active" data-url="/trending/movie/week">Trending</button>
             <button class="category-btn" data-url="/movie/top_rated">Top Rated</button>
             <button class="category-btn" data-url="/discover/movie?with_genres=28">Action</button>
-            <button class="category-btn" data-url="/discover/movie?with_genres=35">Comedy</button>
-            <button class="category-btn" data-url="/discover/movie?with_genres=27">Horror</button>
-            <button class="category-btn watchlist-btn" id="watchlistTab">❤️ My Watchlist</button>
+            <button class="category-btn" data-url="/trending/tv/week" id="tvShowsBtn">📺 TV Shows</button>
+            <button class="category-btn watchlist-btn" id="watchlistTab">❤️ Watchlist</button>
+            <button class="category-btn history-btn" id="historyTab">🕒 History</button>
         </div>
 
         <section class="movie-section">
@@ -73,7 +74,7 @@
 
     <!-- Footer -->
     <footer>
-        <p>Designed & Developed by <strong>Rayyan</strong> | Powered by TMDB API</p>
+        <p>Designed & Developed by <strong>Rayyan Ahmed</strong> | Powered by TMDB API</p>
     </footer>
 
     <!-- Glassmorphism Popup Modal (Expanded) -->
@@ -81,20 +82,36 @@
         <div class="modal-content">
             <span class="close-btn">&times;</span>
             <div class="modal-body-scrollable">
-                <div class="modal-body" id="modalBody">
-                    <!-- Main Movie Details Injected Here -->
-                </div>
-                
-                <!-- Expanded Sections -->
-                <div class="modal-extras">
-                    <h3>Top Cast</h3>
-                    <div class="cast-list" id="castList">
-                        <!-- Cast Items -->
+                <div id="mainModalView">
+                    <div class="modal-body" id="modalBody">
+                        <!-- Main Movie Details Injected Here -->
                     </div>
                     
-                    <h3>Similar Movies</h3>
-                    <div class="similar-list" id="similarList">
-                        <!-- Similar Movie Cards -->
+                    <!-- Expanded Sections -->
+                    <div class="modal-extras">
+                        <h3>Top Cast</h3>
+                        <div class="cast-list" id="castList">
+                            <!-- Cast Items -->
+                        </div>
+                        
+                        <h3>Similar Movies</h3>
+                        <div class="similar-list" id="similarList">
+                            <!-- Similar Movie Cards -->
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Actor View (Hidden by default) -->
+                <div id="actorModalView" style="display: none; padding: 20px;">
+                    <button id="backToMovieBtn" class="btn-secondary" style="margin-bottom: 20px;">⬅ Back</button>
+                    <div class="actor-header" id="actorHeader" style="display: flex; gap: 20px; align-items: flex-start; margin-bottom: 30px; flex-wrap: wrap;">
+                        <!-- Actor details injected here -->
+                    </div>
+                    <div class="actor-movies">
+                        <h3>Known For</h3>
+                        <div class="similar-list" id="actorMoviesList">
+                            <!-- Actor movies -->
+                        </div>
                     </div>
                 </div>
             </div>

@@ -29,6 +29,7 @@ let currentPage = 1;
 let isSearchMode = false;
 let currentSearchTerm = '';
 let watchlist = JSON.parse(localStorage.getItem('watchlist')) || [];
+let historyList = JSON.parse(localStorage.getItem('history')) || [];
 
 // =========================================================================
 // Theme Switcher Logic
@@ -262,6 +263,17 @@ function changeHeroSlide(index) {
 // Expanded Modal Logic (Cast & Similar)
 // =========================================================================
 async function openExpandedModal(movie) {
+    // Add to history
+    if(!historyList.some(m => m.id === movie.id)) {
+        historyList.unshift(movie);
+        if(historyList.length > 15) historyList.pop();
+        localStorage.setItem('history', JSON.stringify(historyList));
+    }
+    
+    // Reset Views
+    document.getElementById('mainModalView').style.display = 'block';
+    document.getElementById('actorModalView').style.display = 'none';
+
     const { id, title, name, vote_average, overview, poster_path } = movie;
     const displayTitle = title || name;
     const imagePath = poster_path ? IMG_URL + poster_path : 'https://via.placeholder.com/500x750?text=No+Image';
@@ -301,12 +313,15 @@ async function openExpandedModal(movie) {
             const topCast = castData.cast.slice(0, 10);
             topCast.forEach(actor => {
                 const actorImg = actor.profile_path ? IMG_URL + actor.profile_path : 'https://via.placeholder.com/100?text=No+Pic';
-                castList.innerHTML += `
-                    <div class="cast-item">
-                        <img src="${actorImg}" alt="${actor.name}">
-                        <p>${actor.name}</p>
-                    </div>
+                const castCard = document.createElement('div');
+                castCard.classList.add('cast-item');
+                castCard.innerHTML = `
+                    <img src="${actorImg}" alt="${actor.name}">
+                    <p>${actor.name}</p>
                 `;
+                // Add click event for Actor Profile
+                castCard.addEventListener('click', () => openActorModal(actor.id));
+                castList.appendChild(castCard);
             });
         } else {
             castList.innerHTML = '<p style="color:var(--text-primary);">No cast information available.</p>';
@@ -341,15 +356,82 @@ async function openExpandedModal(movie) {
     }
 }
 
+async function openActorModal(actorId) {
+    document.getElementById('mainModalView').style.display = 'none';
+    document.getElementById('actorModalView').style.display = 'block';
+    
+    const actorHeader = document.getElementById('actorHeader');
+    const actorMoviesList = document.getElementById('actorMoviesList');
+    
+    actorHeader.innerHTML = '<p style="color:white;">Loading actor details...</p>';
+    actorMoviesList.innerHTML = '';
+    
+    try {
+        const [personRes, creditsRes] = await Promise.all([
+            fetch(`${BASE_URL}/person/${actorId}?api_key=${API_KEY}`),
+            fetch(`${BASE_URL}/person/${actorId}/movie_credits?api_key=${API_KEY}`)
+        ]);
+        
+        const person = await personRes.json();
+        const credits = await creditsRes.json();
+        
+        const imgPath = person.profile_path ? IMG_URL + person.profile_path : 'https://via.placeholder.com/150';
+        
+        actorHeader.innerHTML = `
+            <img class="actor-img" src="${imgPath}" alt="${person.name}">
+            <div class="actor-info">
+                <h2 class="actor-name">${person.name}</h2>
+                <p style="color:var(--accent-color); margin-bottom:10px;">
+                    ${person.birthday ? 'Born: ' + person.birthday : ''} 
+                    ${person.place_of_birth ? 'in ' + person.place_of_birth : ''}
+                </p>
+                <p class="actor-bio">${person.biography || 'No biography available for this actor.'}</p>
+            </div>
+        `;
+        
+        if(credits.cast && credits.cast.length > 0) {
+            // Sort by popularity and get top 10
+            const topMovies = credits.cast.sort((a,b) => b.popularity - a.popularity).slice(0, 10);
+            topMovies.forEach(sim => {
+                const simTitle = sim.title || sim.name;
+                const simImg = sim.poster_path ? IMG_URL + sim.poster_path : 'https://via.placeholder.com/150x220?text=No+Image';
+                const simCard = document.createElement('div');
+                simCard.classList.add('similar-card');
+                simCard.innerHTML = `<img src="${simImg}" alt="${simTitle}" title="${simTitle}">`;
+                simCard.addEventListener('click', () => {
+                    document.getElementById('mainModalView').style.display = 'block';
+                    document.getElementById('actorModalView').style.display = 'none';
+                    openExpandedModal(sim);
+                });
+                actorMoviesList.appendChild(simCard);
+            });
+        } else {
+            actorMoviesList.innerHTML = '<p style="color:white;">No known movies.</p>';
+        }
+    } catch(e) {
+        actorHeader.innerHTML = '<p style="color:red;">Error loading actor details.</p>';
+    }
+}
+
+// Actor Back Button
+document.getElementById('backToMovieBtn').addEventListener('click', () => {
+    document.getElementById('mainModalView').style.display = 'block';
+    document.getElementById('actorModalView').style.display = 'none';
+});
+
 closeBtn.addEventListener('click', () => {
     modal.classList.remove('show');
     document.body.style.overflow = 'auto'; 
+    document.getElementById('mainModalView').style.display = 'block';
+    document.getElementById('actorModalView').style.display = 'none';
 });
 
 window.addEventListener('click', (e) => {
     if (e.target === modal) {
         modal.classList.remove('show');
         document.body.style.overflow = 'auto';
+        document.getElementById('mainModalView').style.display = 'block';
+        document.getElementById('actorModalView').style.display = 'none';
     }
 });
 
@@ -374,6 +456,14 @@ categoryBtns.forEach(btn => {
                 showMovies(watchlist, false);
             } else {
                 moviesGrid.innerHTML = '<h2 style="color:var(--text-primary); width:100%; text-align:center;">Your watchlist is empty.</h2>';
+            }
+        } else if (btn.id === 'historyTab') {
+            currentEndpoint = 'history';
+            loadMoreBtn.style.display = 'none';
+            if(historyList.length > 0) {
+                showMovies(historyList, false);
+            } else {
+                moviesGrid.innerHTML = '<h2 style="color:var(--text-primary); width:100%; text-align:center;">Your history is empty.</h2>';
             }
         } else {
             currentEndpoint = btn.getAttribute('data-url');
@@ -466,6 +556,42 @@ searchBtn.addEventListener('click', () => {
 searchInput.addEventListener('keypress', (e) => {
     if (e.key === 'Enter') searchBtn.click();
 });
+
+// =========================================================================
+// Voice Search API Logic
+// =========================================================================
+const voiceBtn = document.getElementById('voiceBtn');
+if ('SpeechRecognition' in window || 'webkitSpeechRecognition' in window) {
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    const recognition = new SpeechRecognition();
+    
+    voiceBtn.addEventListener('click', () => {
+        voiceBtn.classList.add('listening');
+        searchInput.placeholder = "Listening... Speak now 🎤";
+        recognition.start();
+    });
+    
+    recognition.onresult = (event) => {
+        const transcript = event.results[0][0].transcript;
+        searchInput.value = transcript;
+        voiceBtn.classList.remove('listening');
+        searchInput.placeholder = "Search for a movie...";
+        searchBtn.click(); // Auto-search
+    };
+    
+    recognition.onerror = () => {
+        voiceBtn.classList.remove('listening');
+        searchInput.placeholder = "Search for a movie...";
+        alert("Voice recognition failed. Please try again.");
+    };
+    
+    recognition.onend = () => {
+        voiceBtn.classList.remove('listening');
+        searchInput.placeholder = "Search for a movie...";
+    };
+} else {
+    voiceBtn.style.display = 'none';
+}
 
 // =========================================================================
 // Initialization
